@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    font-family: 'Yu Gothic UI', 'Meiryo', system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    background-color: #f1f5f9;
+    color: #0f172a;
+  }
+
+  code {
+    font-family: Consolas, 'Courier New', monospace;
+  }
+}
