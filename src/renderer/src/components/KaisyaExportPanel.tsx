@@ -108,9 +108,11 @@ interface KaisyaExportPanelProps {
   outputDir: string;
   excludeDeleted: boolean;
   hhtMdbPath: string;
+  kenshinYoteiOptions: KenshinYoteiOptions;
   onOutputDirChange: (dir: string) => void;
   onExcludeDeletedChange: (exclude: boolean) => void;
   onHhtMdbPathChange: (mdbPath: string) => void;
+  onKenshinYoteiOptionsChange: (options: KenshinYoteiOptions) => void;
 }
 
 type FilterKey =
@@ -1421,18 +1423,17 @@ export function KaisyaExportPanel({
   outputDir,
   excludeDeleted,
   hhtMdbPath,
+  kenshinYoteiOptions,
   onOutputDirChange,
   onExcludeDeletedChange,
   onHhtMdbPathChange,
+  onKenshinYoteiOptionsChange,
 }: KaisyaExportPanelProps) {
   const [filterText, setFilterText] = useState<FilterTextState>(INITIAL_FILTER_TEXT);
   const [executeKenshin, setExecuteKenshin] = useState(true);
   const [executeTouyu, setExecuteTouyu] = useState(true);
   const [executeHaisou, setExecuteHaisou] = useState(true);
   const [executeNyukin, setExecuteNyukin] = useState(true);
-  const [kenshinYoteiOptions, setKenshinYoteiOptions] = useState<KenshinYoteiOptions>({
-    ...DEFAULT_KENSHIN_YOTEI_OPTIONS,
-  });
   const [activeTab, setActiveTab] = useState<PreviewTab>('kokyaku_koyu');
   const [kaisyaPreview, setKaisyaPreview] = useState<PreviewResult | null>(null);
   const [kokyakuPreview, setKokyakuPreview] = useState<KokyakuKoyuPreviewResult | null>(null);
@@ -1588,12 +1589,12 @@ export function KaisyaExportPanel({
   };
 
   const updateKenshinYoteiOption = (key: keyof KenshinYoteiOptions, checked: boolean) => {
-    setKenshinYoteiOptions((prev) => ({ ...prev, [key]: checked }));
+    onKenshinYoteiOptionsChange({ ...kenshinYoteiOptions, [key]: checked });
   };
 
   const handleClearRange = () => {
     setFilterText(INITIAL_FILTER_TEXT);
-    setKenshinYoteiOptions({ ...DEFAULT_KENSHIN_YOTEI_OPTIONS });
+    onKenshinYoteiOptionsChange({ ...DEFAULT_KENSHIN_YOTEI_OPTIONS });
     setErrorMessage(null);
   };
 
@@ -2363,8 +2364,7 @@ export function KaisyaExportPanel({
           <div>
             <h2 className="m-0 text-[15px] font-bold">抽出条件（範囲指定）</h2>
             <p className="mt-1 mb-0 text-[12.5px] text-slate-600">
-              未入力の項目は条件なし、片側のみ入力した場合は以上／以下で絞り込みます。顧客マスタ固有は常に{' '}
-              <code className={CODE_CHIP_CLASS}>履歴番号 = 0</code> で抽出します。
+              未入力の項目は条件なし、片側のみ入力した場合は以上／以下で絞り込みます。
             </p>
           </div>
           <button type="button" className={BTN_GHOST} onClick={handleClearRange} disabled={isBusy}>
@@ -2372,24 +2372,88 @@ export function KaisyaExportPanel({
           </button>
         </div>
 
-        <div className="mt-3 flex flex-col gap-1.5">
-          {FILTER_FIELDS.map((field) => (
-            <RangeFilterField
-              key={field.key}
-              label={field.label}
-              note={field.note}
-              value={filterText[field.key]}
-              fromPlaceholder={field.fromPlaceholder}
-              toPlaceholder={field.toPlaceholder}
-              separator={field.separator}
-              fromSuffix={field.fromSuffix}
-              toSuffix={field.toSuffix}
-              inputMode={field.inputMode}
-              fromAriaLabel={field.fromAriaLabel}
-              toAriaLabel={field.toAriaLabel}
-              onChange={(next) => updateRange(field.key, next)}
-            />
-          ))}
+        <div className="mt-3 grid grid-cols-1 items-stretch gap-4 md:grid-cols-[minmax(0,1fr)_350px]">
+          <div className="flex min-w-0 flex-col gap-1.5">
+            {FILTER_FIELDS.map((field) => (
+              <RangeFilterField
+                key={field.key}
+                label={field.label}
+                //note={field.note}
+                value={filterText[field.key]}
+                fromPlaceholder={field.fromPlaceholder}
+                toPlaceholder={field.toPlaceholder}
+                separator={field.separator}
+                fromSuffix={field.fromSuffix}
+                toSuffix={field.toSuffix}
+                inputMode={field.inputMode}
+                fromAriaLabel={field.fromAriaLabel}
+                toAriaLabel={field.toAriaLabel}
+                onChange={(next) => updateRange(field.key, next)}
+              />
+            ))}
+          </div>
+
+          <fieldset
+            disabled={!executeKenshin || isBusy}
+            className={`flex min-w-0 flex-col justify-between rounded-md border border-slate-200 bg-slate-50 px-3.5 py-2.5 transition-opacity ${
+              executeKenshin ? 'opacity-100' : 'opacity-50'
+            }`}
+          >
+            <legend className="px-1 text-xs font-semibold text-slate-700">
+              検針業務オプション（検針予定顧客 出力条件2・HHT.MDB 指定）
+            </legend>
+            <div className="flex flex-col gap-2">
+              {KENSHIN_YOTEI_OPTION_FIELDS.map((opt) => (
+                <label
+                  key={opt.key}
+                  className="inline-flex cursor-pointer items-center gap-1.5 text-[12.5px] text-slate-700"
+                >
+                  <input
+                    type="checkbox"
+                    checked={kenshinYoteiOptions[opt.key]}
+                    onChange={(e) => updateKenshinYoteiOption(opt.key, e.target.checked)}
+                  />
+                  <span>{opt.label}</span>
+                </label>
+              ))}
+            </div>
+
+            <div className="mt-3 border-t border-slate-200 pt-2.5">
+              <label className="flex flex-col gap-1">
+                <span className="text-xs font-semibold text-slate-700">
+                  コメント用 HHT.MDB ファイル（会社コメント・料金コメント読込元）
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <input
+                    type="text"
+                    className={`${INPUT_CLASS} min-w-0 flex-1`}
+                    value={hhtMdbPath}
+                    onChange={(e) => onHhtMdbPathChange(e.target.value)}
+                    placeholder="例: C:\RELIEFA\HHT.MDB"
+                  />
+                  <button
+                    type="button"
+                    className={BTN_SECONDARY}
+                    onClick={() => void handleSelectMdbFile()}
+                    disabled={!executeKenshin || isBusy}
+                  >
+                    参照...
+                  </button>
+                  <button
+                    type="button"
+                    className={BTN_GHOST}
+                    onClick={() => onHhtMdbPathChange('')}
+                    disabled={!executeKenshin || isBusy || !hhtMdbPath}
+                  >
+                    クリア
+                  </button>
+                </div>
+                <span className="text-[11.5px] text-slate-500">
+                  未設定時は会社コメント・料金コメントを0件（空CSV）で出力します。
+                </span>
+              </label>
+            </div>
+          </fieldset>
         </div>
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
@@ -2490,68 +2554,6 @@ export function KaisyaExportPanel({
             </label>
           </div>
         </div>
-
-        <fieldset
-          disabled={!executeKenshin || isBusy}
-          className={`mt-3 rounded-md border border-slate-200 bg-slate-50 px-3.5 py-2.5 transition-opacity ${
-            executeKenshin ? 'opacity-100' : 'opacity-50'
-          }`}
-        >
-          <legend className="px-1 text-xs font-semibold text-slate-700">
-            検針業務オプション（検針予定顧客 出力条件2・HHT.MDB 指定）
-          </legend>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 sm:grid-cols-4">
-            {KENSHIN_YOTEI_OPTION_FIELDS.map((opt) => (
-              <label
-                key={opt.key}
-                className="inline-flex cursor-pointer items-center gap-1.5 text-[12.5px] text-slate-700"
-              >
-                <input
-                  type="checkbox"
-                  checked={kenshinYoteiOptions[opt.key]}
-                  onChange={(e) => updateKenshinYoteiOption(opt.key, e.target.checked)}
-                />
-                <span>{opt.label}</span>
-              </label>
-            ))}
-          </div>
-
-          <div className="mt-2.5 border-t border-slate-200 pt-2.5">
-            <label className="flex flex-col gap-1">
-              <span className="text-xs font-semibold text-slate-700">
-                コメント用 HHT.MDB ファイル（会社コメント・料金コメント読込元）
-              </span>
-              <div className="flex items-center gap-2">
-                <input
-                  type="text"
-                  className={INPUT_CLASS}
-                  value={hhtMdbPath}
-                  onChange={(e) => onHhtMdbPathChange(e.target.value)}
-                  placeholder="例: C:\RELIEFA\HHT.MDB（未設定時はコメント0件）"
-                />
-                <button
-                  type="button"
-                  className={BTN_SECONDARY}
-                  onClick={() => void handleSelectMdbFile()}
-                  disabled={!executeKenshin || isBusy}
-                >
-                  参照...
-                </button>
-                <button
-                  type="button"
-                  className={BTN_GHOST}
-                  onClick={() => onHhtMdbPathChange('')}
-                  disabled={!executeKenshin || isBusy || !hhtMdbPath}
-                >
-                  クリア
-                </button>
-              </div>
-              <span className="text-[11.5px] text-slate-500">
-                未設定時は会社コメント・料金コメントを0件（空CSV）で出力します。
-              </span>
-            </label>
-          </div>
-        </fieldset>
 
         {errorMessage && (
           <div className="mt-3 rounded-md border border-red-300 bg-red-50 px-3.5 py-2.5 text-red-800">

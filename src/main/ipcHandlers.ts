@@ -4,6 +4,7 @@ import { BrowserWindow, dialog, ipcMain, shell } from 'electron';
 import { IPC_CHANNELS, type MessageBoxOptions } from '../shared/ipc';
 import {
   MAX_PREVIEW_ROWS,
+  normalizeKenshinYoteiOptions,
   type AppSettings,
   type BatchExportRequest,
   type BatchExportResultItem,
@@ -275,6 +276,7 @@ async function persistRecentExportSettings(
   outputDir: string,
   excludeDeleted: boolean,
   hhtMdbPath?: string,
+  kenshinYoteiOptions?: KenshinYoteiOptions,
 ): Promise<void> {
   const currentSettings = await loadSettings();
   await saveSettings({
@@ -282,6 +284,10 @@ async function persistRecentExportSettings(
     lastOutputDir: outputDir,
     excludeDeleted,
     hhtMdbPath: hhtMdbPath !== undefined ? hhtMdbPath : currentSettings.hhtMdbPath,
+    kenshinYoteiOptions:
+      kenshinYoteiOptions !== undefined
+        ? normalizeKenshinYoteiOptions(kenshinYoteiOptions)
+        : currentSettings.kenshinYoteiOptions,
   });
 }
 
@@ -1359,6 +1365,7 @@ export function registerIpcHandlers(getMainWindow: () => BrowserWindow | null): 
         outputDir,
         request.filter.excludeDeleted,
         request.hhtMdbPath,
+        request.kenshinYoteiOptions,
       );
       return sqlite ? { items, sqlite } : { items };
     }),
