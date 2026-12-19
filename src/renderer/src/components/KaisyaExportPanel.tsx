@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  DEFAULT_KENSHIN_YOTEI_OPTIONS,
   MAX_PREVIEW_ROWS,
   type CodeRange,
   type CustomerExportFilter,
@@ -320,14 +319,14 @@ const FILTER_FIELDS: Array<{
     label: '検針予定日',
     note: '基本: 検針予定日 (0〜99日)',
     fromPlaceholder: '0〜99 (例: 1)',
-    toPlaceholder: '0〜99 (例: 31)',
+    toPlaceholder: '0〜99 (例: 99)',
     fromSuffix: '日',
     toSuffix: '日',
   },
   {
     key: 'seikyuSimebi',
     label: '請求締日',
-    note: '固有: 締日1 (0〜255)',
+    note: '固有: 締日1 (0〜99)',
     fromPlaceholder: '例: 1',
     toPlaceholder: '例: 31',
   },
@@ -1562,7 +1561,7 @@ export function KaisyaExportPanel({
 
     const seikyuSimebi = parseCodeRange('請求締日', filterText.seikyuSimebi, {
       min: 0,
-      max: 255,
+      max: 99,
     });
     if (!seikyuSimebi.range) return { filter: null, error: seikyuSimebi.error };
 
@@ -1594,7 +1593,6 @@ export function KaisyaExportPanel({
 
   const handleClearRange = () => {
     setFilterText(INITIAL_FILTER_TEXT);
-    onKenshinYoteiOptionsChange({ ...DEFAULT_KENSHIN_YOTEI_OPTIONS });
     setErrorMessage(null);
   };
 
@@ -2368,7 +2366,7 @@ export function KaisyaExportPanel({
             </p>
           </div>
           <button type="button" className={BTN_GHOST} onClick={handleClearRange} disabled={isBusy}>
-            条件クリア
+            範囲指定条件クリア
           </button>
         </div>
 

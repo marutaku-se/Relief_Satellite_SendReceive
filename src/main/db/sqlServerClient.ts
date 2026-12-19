@@ -365,7 +365,7 @@ export function validateCustomerExportFilter(
     buildKenshinCutoffYmd(filter.kenshinNengetu);
   }
   validateRangeBound('検針予定日', filter.kensinYoteibi, { min: 0, max: 99 });
-  validateRangeBound('請求締日', filter.seikyuSimebi, { min: 0, max: 255 });
+  validateRangeBound('請求締日', filter.seikyuSimebi, { min: 0, max: 99 });
 }
 
 export async function fetchCompanyMasters(
