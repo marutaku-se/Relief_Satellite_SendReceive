@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { type KeyboardEvent as ReactKeyboardEvent, useEffect, useMemo, useState } from 'react';
 import {
   MAX_PREVIEW_ROWS,
   type CodeRange,
@@ -105,11 +105,9 @@ import { WifiShareSection } from './WifiShareSection';
 interface KaisyaExportPanelProps {
   dbConfig: DbConnectionConfig;
   outputDir: string;
-  excludeDeleted: boolean;
   hhtMdbPath: string;
   kenshinYoteiOptions: KenshinYoteiOptions;
   onOutputDirChange: (dir: string) => void;
-  onExcludeDeletedChange: (exclude: boolean) => void;
   onHhtMdbPathChange: (mdbPath: string) => void;
   onKenshinYoteiOptionsChange: (options: KenshinYoteiOptions) => void;
 }
@@ -1420,11 +1418,9 @@ function renderDataTable<T>(
 export function KaisyaExportPanel({
   dbConfig,
   outputDir,
-  excludeDeleted,
   hhtMdbPath,
   kenshinYoteiOptions,
   onOutputDirChange,
-  onExcludeDeletedChange,
   onHhtMdbPathChange,
   onKenshinYoteiOptionsChange,
 }: KaisyaExportPanelProps) {
@@ -1577,11 +1573,11 @@ export function KaisyaExportPanel({
         kenshinNengetu: kenshinNengetu.cutoff,
         kensinYoteibi: kensinYoteibi.range,
         seikyuSimebi: seikyuSimebi.range,
-        excludeDeleted,
+        excludeDeleted: true,
       },
       error: null,
     };
-  }, [filterText, excludeDeleted]);
+  }, [filterText]);
 
   const updateRange = (key: FilterKey, next: RangeTextValue) => {
     setFilterText((prev) => ({ ...prev, [key]: next }));
@@ -1594,6 +1590,33 @@ export function KaisyaExportPanel({
   const handleClearRange = () => {
     setFilterText(INITIAL_FILTER_TEXT);
     setErrorMessage(null);
+  };
+
+  const handleFilterRangeKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'Enter') {
+      return;
+    }
+    if (event.nativeEvent.isComposing || event.keyCode === 229) {
+      return;
+    }
+    const target = event.target;
+    if (!(target instanceof HTMLInputElement)) {
+      return;
+    }
+    const inputs = Array.from(
+      event.currentTarget.querySelectorAll<HTMLInputElement>('input[type="text"]'),
+    );
+    const currentIndex = inputs.indexOf(target);
+    if (currentIndex === -1) {
+      return;
+    }
+    const nextIndex = event.shiftKey ? currentIndex - 1 : currentIndex + 1;
+    event.preventDefault();
+    if (nextIndex >= 0 && nextIndex < inputs.length) {
+      const nextInput = inputs[nextIndex];
+      nextInput.focus();
+      nextInput.select();
+    }
   };
 
   const handlePreview = async (showCompletionDialog = true): Promise<boolean> => {
@@ -2371,7 +2394,10 @@ export function KaisyaExportPanel({
         </div>
 
         <div className="mt-3 grid grid-cols-1 items-stretch gap-4 md:grid-cols-[minmax(0,1fr)_350px]">
-          <div className="flex min-w-0 flex-col gap-1.5">
+          <div
+            className="flex min-w-0 flex-col gap-1.5"
+            onKeyDown={handleFilterRangeKeyDown}
+          >
             {FILTER_FIELDS.map((field) => (
               <RangeFilterField
                 key={field.key}
@@ -2456,15 +2482,6 @@ export function KaisyaExportPanel({
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
-            <label className="inline-flex cursor-pointer items-center gap-1.5 text-[13px]">
-              <input
-                type="checkbox"
-                checked={excludeDeleted}
-                onChange={(e) => onExcludeDeletedChange(e.target.checked)}
-              />
-              <span>削除済みレコードを除外する（[削除フラグ]）</span>
-            </label>
-
             <label className="inline-flex cursor-pointer items-center gap-1.5 text-[13px]">
               <input
                 type="checkbox"

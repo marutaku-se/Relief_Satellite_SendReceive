@@ -180,14 +180,10 @@ export default function App() {
                 <KaisyaExportPanel
                   dbConfig={settings.db}
                   outputDir={settings.lastOutputDir}
-                  excludeDeleted={settings.excludeDeleted}
                   hhtMdbPath={settings.hhtMdbPath}
                   kenshinYoteiOptions={settings.kenshinYoteiOptions}
                   onOutputDirChange={(lastOutputDir) =>
                     setSettings((prev) => ({ ...prev, lastOutputDir }))
-                  }
-                  onExcludeDeletedChange={(excludeDeleted) =>
-                    setSettings((prev) => ({ ...prev, excludeDeleted }))
                   }
                   onHhtMdbPathChange={(hhtMdbPath) =>
                     setSettings((prev) => ({ ...prev, hhtMdbPath }))

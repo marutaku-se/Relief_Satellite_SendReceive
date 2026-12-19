@@ -91,10 +91,7 @@ export async function loadSettings(): Promise<AppSettings> {
             : defaults.db.requestTimeoutMs,
       },
       lastOutputDir: parsed.lastOutputDir || defaults.lastOutputDir,
-      excludeDeleted:
-        typeof parsed.excludeDeleted === 'boolean'
-          ? parsed.excludeDeleted
-          : defaults.excludeDeleted,
+      excludeDeleted: true,
       hhtMdbPath:
         typeof parsed.hhtMdbPath === 'string' ? parsed.hhtMdbPath : defaults.hhtMdbPath,
       kenshinYoteiOptions: normalizeKenshinYoteiOptions(parsed.kenshinYoteiOptions),
@@ -121,7 +118,7 @@ export async function saveSettings(settings: AppSettings): Promise<AppSettings> 
         : { plainPasswordFallback: password }),
     },
     lastOutputDir: settings.lastOutputDir,
-    excludeDeleted: settings.excludeDeleted,
+    excludeDeleted: true,
     hhtMdbPath: settings.hhtMdbPath ?? '',
     kenshinYoteiOptions: normalizedKenshinOptions,
   };
@@ -129,6 +126,7 @@ export async function saveSettings(settings: AppSettings): Promise<AppSettings> 
   await fs.writeFile(filePath, JSON.stringify(payload, null, 2), 'utf8');
   return {
     ...settings,
+    excludeDeleted: true,
     kenshinYoteiOptions: normalizedKenshinOptions,
   };
 }

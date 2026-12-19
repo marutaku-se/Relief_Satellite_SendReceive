@@ -379,7 +379,7 @@ export async function fetchCompanyMasters(
       const request = pool.request();
       request.input('codeFrom', sql.Int, filter.codeFrom);
       request.input('codeTo', sql.Int, filter.codeTo);
-      request.input('excludeDeleted', sql.Bit, filter.excludeDeleted ? 1 : 0);
+      request.input('excludeDeleted', sql.Bit, 1);
 
       const query = `
         SELECT
@@ -428,7 +428,7 @@ function bindCustomerFilterParams(request: sql.Request, filter: CustomerExportFi
   request.input('kensinYoteibiTo', sql.TinyInt, filter.kensinYoteibi.to);
   request.input('seikyuSimebiFrom', sql.TinyInt, filter.seikyuSimebi.from);
   request.input('seikyuSimebiTo', sql.TinyInt, filter.seikyuSimebi.to);
-  request.input('excludeDeleted', sql.Bit, filter.excludeDeleted ? 1 : 0);
+  request.input('excludeDeleted', sql.Bit, 1);
 }
 
 function buildCustomerFilterConditions(primaryAlias: 'k1' | 'k2'): string {
@@ -626,14 +626,14 @@ export async function fetchKokyakuKihon(
 
 async function fetchUnfilteredMaster<TRecord, TRow>(
   config: DbConnectionConfig,
-  excludeDeleted: boolean,
+  _excludeDeleted: boolean,
   query: string,
   mapRecord: (record: TRecord, index: number) => TRow,
 ): Promise<TRow[]> {
   try {
     return await withPool(config, async (pool) => {
       const request = pool.request();
-      request.input('excludeDeleted', sql.Bit, excludeDeleted ? 1 : 0);
+      request.input('excludeDeleted', sql.Bit, 1);
       const result = await request.query<TRecord>(query);
       return result.recordset.map((record, index) => mapRecord(record, index));
     });
