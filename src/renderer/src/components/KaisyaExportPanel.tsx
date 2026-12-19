@@ -99,6 +99,7 @@ import {
   CODE_CHIP_CLASS,
   INPUT_CLASS,
 } from '../styles/uiClasses';
+import { BusinessSelectionCards } from './BusinessSelectionCards';
 import { RangeFilterField, type RangeTextValue } from './RangeFilterField';
 import { WifiShareSection } from './WifiShareSection';
 
@@ -1587,6 +1588,60 @@ export function KaisyaExportPanel({
     onKenshinYoteiOptionsChange({ ...kenshinYoteiOptions, [key]: checked });
   };
 
+  const handleToggleKenshin = (checked: boolean) => {
+    setExecuteKenshin(checked);
+    if (!checked) {
+      setNichijiSetteiKenshinPreview(null);
+      setKenshinYoteiPreview(null);
+      setKenshinKonkaiPreview(null);
+      setKenshinLeasePreview(null);
+      setKenshinRyoukinhyouPreview(null);
+      setKenshinKakoPreview(null);
+      setKensinKaisyaCommentPreview(null);
+      setKensinRyoukinCommentPreview(null);
+      setKensinUriageMeisaiPreview(null);
+      setKensinRirekiPreview(null);
+    }
+  };
+
+  const handleToggleTouyu = (checked: boolean) => {
+    setExecuteTouyu(checked);
+    if (!checked) {
+      setNichijiSetteiTouyuPreview(null);
+      setChikettoPreview(null);
+      setTouyuUriagePreview(null);
+      setNyukosakiPreview(null);
+      setNyukoPreview(null);
+      setSyouhinKokyakuPreview(null);
+      setTenkiPreview(null);
+    }
+  };
+
+  const handleToggleHaisou = (checked: boolean) => {
+    setExecuteHaisou(checked);
+    if (!checked) {
+      setNichijiSetteiHaisouPreview(null);
+      setHaisouYoteiPreview(null);
+      setHaisouYoukiMasterPreview(null);
+      setHaisouYoukiSetifilePreview(null);
+      setHaisouKonkaiPreview(null);
+      setHaisouHikitoriPreview(null);
+      setHaisouToritukePreview(null);
+      setHaisouRirekiPreview(null);
+      setHaisouToritukeRirekiPreview(null);
+      setHaisouHikitoriRirekiPreview(null);
+    }
+  };
+
+  const handleToggleNyukin = (checked: boolean) => {
+    setExecuteNyukin(checked);
+    if (!checked) {
+      setNichijiSetteiNyukinPreview(null);
+      setNyukinMeisaiPreview(null);
+      setNyukinRirekiPreview(null);
+    }
+  };
+
   const handleClearRange = () => {
     setFilterText(INITIAL_FILTER_TEXT);
     setErrorMessage(null);
@@ -2381,6 +2436,17 @@ export function KaisyaExportPanel({
   return (
     <>
       <section className={CARD_CLASS}>
+        <BusinessSelectionCards
+          executeKenshin={executeKenshin}
+          executeTouyu={executeTouyu}
+          executeHaisou={executeHaisou}
+          executeNyukin={executeNyukin}
+          onChangeKenshin={handleToggleKenshin}
+          onChangeTouyu={handleToggleTouyu}
+          onChangeHaisou={handleToggleHaisou}
+          onChangeNyukin={handleToggleNyukin}
+        />
+
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="m-0 text-[15px] font-bold">抽出条件（範囲指定）</h2>
@@ -2478,96 +2544,6 @@ export function KaisyaExportPanel({
               </label>
             </div>
           </fieldset>
-        </div>
-
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
-            <label className="inline-flex cursor-pointer items-center gap-1.5 text-[13px]">
-              <input
-                type="checkbox"
-                checked={executeKenshin}
-                onChange={(e) => {
-                  const checked = e.target.checked;
-                  setExecuteKenshin(checked);
-                  if (!checked) {
-                    setNichijiSetteiKenshinPreview(null);
-                    setKenshinYoteiPreview(null);
-                    setKenshinKonkaiPreview(null);
-                    setKenshinLeasePreview(null);
-                    setKenshinRyoukinhyouPreview(null);
-                    setKenshinKakoPreview(null);
-                    setKensinKaisyaCommentPreview(null);
-                    setKensinRyoukinCommentPreview(null);
-                    setKensinUriageMeisaiPreview(null);
-                    setKensinRirekiPreview(null);
-                  }
-                }}
-              />
-              <span>検針業務を実行する（日次設定_検針・ガス検針関連ファイルを作成）</span>
-            </label>
-
-            <label className="inline-flex cursor-pointer items-center gap-1.5 text-[13px]">
-              <input
-                type="checkbox"
-                checked={executeTouyu}
-                onChange={(e) => {
-                  const checked = e.target.checked;
-                  setExecuteTouyu(checked);
-                  if (!checked) {
-                    setNichijiSetteiTouyuPreview(null);
-                    setChikettoPreview(null);
-                    setTouyuUriagePreview(null);
-                    setNyukosakiPreview(null);
-                    setNyukoPreview(null);
-                    setSyouhinKokyakuPreview(null);
-                    setTenkiPreview(null);
-                  }
-                }}
-              />
-              <span>灯油業務を実行する（日次設定_灯油・灯油関連ファイルを作成）</span>
-            </label>
-
-            <label className="inline-flex cursor-pointer items-center gap-1.5 text-[13px]">
-              <input
-                type="checkbox"
-                checked={executeHaisou}
-                onChange={(e) => {
-                  const checked = e.target.checked;
-                  setExecuteHaisou(checked);
-                  if (!checked) {
-                    setNichijiSetteiHaisouPreview(null);
-                    setHaisouYoteiPreview(null);
-                    setHaisouYoukiMasterPreview(null);
-                    setHaisouYoukiSetifilePreview(null);
-                    setHaisouKonkaiPreview(null);
-                    setHaisouHikitoriPreview(null);
-                    setHaisouToritukePreview(null);
-                    setHaisouRirekiPreview(null);
-                    setHaisouToritukeRirekiPreview(null);
-                    setHaisouHikitoriRirekiPreview(null);
-                  }
-                }}
-              />
-              <span>ガス容器配送業務を実行する（配送日次設定・ガス容器配送関連ファイルを作成）</span>
-            </label>
-
-            <label className="inline-flex cursor-pointer items-center gap-1.5 text-[13px]">
-              <input
-                type="checkbox"
-                checked={executeNyukin}
-                onChange={(e) => {
-                  const checked = e.target.checked;
-                  setExecuteNyukin(checked);
-                  if (!checked) {
-                    setNichijiSetteiNyukinPreview(null);
-                    setNyukinMeisaiPreview(null);
-                    setNyukinRirekiPreview(null);
-                  }
-                }}
-              />
-              <span>入金業務を実行する（入金日次設定・入金関連ファイルを作成）</span>
-            </label>
-          </div>
         </div>
 
         {errorMessage && (
