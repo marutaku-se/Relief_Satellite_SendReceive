@@ -108,9 +108,11 @@ interface KaisyaExportPanelProps {
   outputDir: string;
   excludeDeleted: boolean;
   hhtMdbPath: string;
+  kenshinYoteiOptions: KenshinYoteiOptions;
   onOutputDirChange: (dir: string) => void;
   onExcludeDeletedChange: (exclude: boolean) => void;
   onHhtMdbPathChange: (mdbPath: string) => void;
+  onKenshinYoteiOptionsChange: (options: KenshinYoteiOptions) => void;
 }
 
 type FilterKey =
@@ -1421,18 +1423,17 @@ export function KaisyaExportPanel({
   outputDir,
   excludeDeleted,
   hhtMdbPath,
+  kenshinYoteiOptions,
   onOutputDirChange,
   onExcludeDeletedChange,
   onHhtMdbPathChange,
+  onKenshinYoteiOptionsChange,
 }: KaisyaExportPanelProps) {
   const [filterText, setFilterText] = useState<FilterTextState>(INITIAL_FILTER_TEXT);
   const [executeKenshin, setExecuteKenshin] = useState(true);
   const [executeTouyu, setExecuteTouyu] = useState(true);
   const [executeHaisou, setExecuteHaisou] = useState(true);
   const [executeNyukin, setExecuteNyukin] = useState(true);
-  const [kenshinYoteiOptions, setKenshinYoteiOptions] = useState<KenshinYoteiOptions>({
-    ...DEFAULT_KENSHIN_YOTEI_OPTIONS,
-  });
   const [activeTab, setActiveTab] = useState<PreviewTab>('kokyaku_koyu');
   const [kaisyaPreview, setKaisyaPreview] = useState<PreviewResult | null>(null);
   const [kokyakuPreview, setKokyakuPreview] = useState<KokyakuKoyuPreviewResult | null>(null);
@@ -1588,12 +1589,12 @@ export function KaisyaExportPanel({
   };
 
   const updateKenshinYoteiOption = (key: keyof KenshinYoteiOptions, checked: boolean) => {
-    setKenshinYoteiOptions((prev) => ({ ...prev, [key]: checked }));
+    onKenshinYoteiOptionsChange({ ...kenshinYoteiOptions, [key]: checked });
   };
 
   const handleClearRange = () => {
     setFilterText(INITIAL_FILTER_TEXT);
-    setKenshinYoteiOptions({ ...DEFAULT_KENSHIN_YOTEI_OPTIONS });
+    onKenshinYoteiOptionsChange({ ...DEFAULT_KENSHIN_YOTEI_OPTIONS });
     setErrorMessage(null);
   };
 
@@ -2363,8 +2364,7 @@ export function KaisyaExportPanel({
           <div>
             <h2 className="m-0 text-[15px] font-bold">抽出条件（範囲指定）</h2>
             <p className="mt-1 mb-0 text-[12.5px] text-slate-600">
-              未入力の項目は条件なし、片側のみ入力した場合は以上／以下で絞り込みます。顧客マスタ固有は常に{' '}
-              <code className={CODE_CHIP_CLASS}>履歴番号 = 0</code> で抽出します。
+              未入力の項目は条件なし、片側のみ入力した場合は以上／以下で絞り込みます。
             </p>
           </div>
           <button type="button" className={BTN_GHOST} onClick={handleClearRange} disabled={isBusy}>

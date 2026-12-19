@@ -14,6 +14,7 @@ export interface AppSettings {
   lastOutputDir: string;
   excludeDeleted: boolean;
   hhtMdbPath: string;
+  kenshinYoteiOptions: KenshinYoteiOptions;
 }
 
 export const MAX_PREVIEW_ROWS = 500;
@@ -60,6 +61,45 @@ export const DEFAULT_KENSHIN_YOTEI_OPTIONS: KenshinYoteiOptions = {
   includeKaniGas: false,
   includeJyunroUnset: false,
 };
+
+export function normalizeKenshinYoteiOptions(
+  raw?: Partial<KenshinYoteiOptions> | null,
+): KenshinYoteiOptions {
+  return {
+    includeHeisen:
+      typeof raw?.includeHeisen === 'boolean'
+        ? raw.includeHeisen
+        : DEFAULT_KENSHIN_YOTEI_OPTIONS.includeHeisen,
+    includeDenpyo:
+      typeof raw?.includeDenpyo === 'boolean'
+        ? raw.includeDenpyo
+        : DEFAULT_KENSHIN_YOTEI_OPTIONS.includeDenpyo,
+    includeHht:
+      typeof raw?.includeHht === 'boolean'
+        ? raw.includeHht
+        : DEFAULT_KENSHIN_YOTEI_OPTIONS.includeHht,
+    includeSyutyu:
+      typeof raw?.includeSyutyu === 'boolean'
+        ? raw.includeSyutyu
+        : DEFAULT_KENSHIN_YOTEI_OPTIONS.includeSyutyu,
+    includeGaibu:
+      typeof raw?.includeGaibu === 'boolean'
+        ? raw.includeGaibu
+        : DEFAULT_KENSHIN_YOTEI_OPTIONS.includeGaibu,
+    includeIppanGas:
+      typeof raw?.includeIppanGas === 'boolean'
+        ? raw.includeIppanGas
+        : DEFAULT_KENSHIN_YOTEI_OPTIONS.includeIppanGas,
+    includeKaniGas:
+      typeof raw?.includeKaniGas === 'boolean'
+        ? raw.includeKaniGas
+        : DEFAULT_KENSHIN_YOTEI_OPTIONS.includeKaniGas,
+    includeJyunroUnset:
+      typeof raw?.includeJyunroUnset === 'boolean'
+        ? raw.includeJyunroUnset
+        : DEFAULT_KENSHIN_YOTEI_OPTIONS.includeJyunroUnset,
+  };
+}
 
 export interface CustomerExportFilter {
   kaisyaCode: CodeRange;

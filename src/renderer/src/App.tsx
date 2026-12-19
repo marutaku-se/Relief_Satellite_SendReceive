@@ -1,5 +1,11 @@
 import { useEffect, useState } from 'react';
-import type { AppSettings, DbConnectionConfig, DbTestResult } from '../../shared/types';
+import {
+  DEFAULT_KENSHIN_YOTEI_OPTIONS,
+  type AppSettings,
+  type DbConnectionConfig,
+  type DbTestResult,
+  type KenshinYoteiOptions,
+} from '../../shared/types';
 import { ConnectionSettingsPanel } from './components/ConnectionSettingsPanel';
 import { KaisyaExportPanel } from './components/KaisyaExportPanel';
 import { Sidebar, type NavSection } from './components/Sidebar';
@@ -20,6 +26,7 @@ const FALLBACK_SETTINGS: AppSettings = {
   lastOutputDir: '',
   excludeDeleted: true,
   hhtMdbPath: '',
+  kenshinYoteiOptions: { ...DEFAULT_KENSHIN_YOTEI_OPTIONS },
 };
 
 export default function App() {
@@ -69,6 +76,12 @@ export default function App() {
   const handleDbChange = (db: DbConnectionConfig) => {
     setSettings((prev) => ({ ...prev, db }));
     setTestStatus(null);
+  };
+
+  const handleKenshinYoteiOptionsChange = (kenshinYoteiOptions: KenshinYoteiOptions) => {
+    const next: AppSettings = { ...settings, kenshinYoteiOptions };
+    setSettings(next);
+    void window.electronAPI?.saveConfig(next);
   };
 
   const handleSaveConfig = async () => {
@@ -169,6 +182,7 @@ export default function App() {
                   outputDir={settings.lastOutputDir}
                   excludeDeleted={settings.excludeDeleted}
                   hhtMdbPath={settings.hhtMdbPath}
+                  kenshinYoteiOptions={settings.kenshinYoteiOptions}
                   onOutputDirChange={(lastOutputDir) =>
                     setSettings((prev) => ({ ...prev, lastOutputDir }))
                   }
@@ -178,6 +192,7 @@ export default function App() {
                   onHhtMdbPathChange={(hhtMdbPath) =>
                     setSettings((prev) => ({ ...prev, hhtMdbPath }))
                   }
+                  onKenshinYoteiOptionsChange={handleKenshinYoteiOptionsChange}
                 />
               </div>
               <div

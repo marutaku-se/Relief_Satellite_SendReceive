@@ -1,7 +1,12 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { app, safeStorage } from 'electron';
-import type { AppSettings } from '../../shared/types';
+import {
+  DEFAULT_KENSHIN_YOTEI_OPTIONS,
+  normalizeKenshinYoteiOptions,
+  type AppSettings,
+  type KenshinYoteiOptions,
+} from '../../shared/types';
 
 interface PersistedSettingsFile {
   db: Omit<AppSettings['db'], 'password'> & {
@@ -11,6 +16,7 @@ interface PersistedSettingsFile {
   lastOutputDir: string;
   excludeDeleted: boolean;
   hhtMdbPath?: string;
+  kenshinYoteiOptions?: Partial<KenshinYoteiOptions>;
 }
 
 const SETTINGS_FILE_NAME = 'settings.json';
@@ -34,6 +40,7 @@ export function createDefaultSettings(): AppSettings {
     lastOutputDir: app.getPath('documents'),
     excludeDeleted: true,
     hhtMdbPath: '',
+    kenshinYoteiOptions: { ...DEFAULT_KENSHIN_YOTEI_OPTIONS },
   };
 }
 
@@ -90,6 +97,7 @@ export async function loadSettings(): Promise<AppSettings> {
           : defaults.excludeDeleted,
       hhtMdbPath:
         typeof parsed.hhtMdbPath === 'string' ? parsed.hhtMdbPath : defaults.hhtMdbPath,
+      kenshinYoteiOptions: normalizeKenshinYoteiOptions(parsed.kenshinYoteiOptions),
     };
   } catch {
     return defaults;
@@ -103,6 +111,8 @@ export async function saveSettings(settings: AppSettings): Promise<AppSettings> 
   const canEncrypt = safeStorage.isEncryptionAvailable();
   const { password, ...dbWithoutPassword } = settings.db;
 
+  const normalizedKenshinOptions = normalizeKenshinYoteiOptions(settings.kenshinYoteiOptions);
+
   const payload: PersistedSettingsFile = {
     db: {
       ...dbWithoutPassword,
@@ -113,8 +123,12 @@ export async function saveSettings(settings: AppSettings): Promise<AppSettings> 
     lastOutputDir: settings.lastOutputDir,
     excludeDeleted: settings.excludeDeleted,
     hhtMdbPath: settings.hhtMdbPath ?? '',
+    kenshinYoteiOptions: normalizedKenshinOptions,
   };
 
   await fs.writeFile(filePath, JSON.stringify(payload, null, 2), 'utf8');
-  return settings;
+  return {
+    ...settings,
+    kenshinYoteiOptions: normalizedKenshinOptions,
+  };
 }
